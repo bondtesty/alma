@@ -1610,7 +1610,15 @@ func (t *turn) stream() (*nodebridge.TurnOutcome, *nodebridge.TurnError) {
 	// G4a: what Go's own turns recorded is in Go's ledger, not Node's.
 	traceInGo := TraceInGoEnabled()
 	turnHash := t.systemHash()
-	thinkingBound := bindsThinking(p.EffectiveProviderType)
+	// The provider's own type decides whether thinking is bound to the prefix:
+	// effectiveProviderType is only the SDK family speaking the wire, and
+	// kimi-coding-plan's is "anthropic" (goTurnSdkTypes), which made
+	// bindsThinking(effectiveProviderType) always true for a Kimi plan.
+	providerType := p.EffectiveProviderType
+	if p.Provider != nil && p.Provider.Type != "" {
+		providerType = p.Provider.Type
+	}
+	thinkingBound := bindsThinking(providerType)
 	isStaleThinking := func(sig string) bool {
 		if !thinkingBound {
 			return false

@@ -33201,9 +33201,14 @@ ${memoryList}`;
                     // Replayed thinking whose prefix changed would 400 the whole request.
                     // G4a: blocks a Go turn produced are bound in Go's ledger.
                     if (stepArgs.stepNumber === 0) await pullGoThinkingLedger(signaturesInModelMessages(stepResult.messages ?? stepArgs.messages));
+                    // The provider's own type decides whether thinking is bound to
+                    // the prefix: effectiveProviderType is only the SDK family
+                    // speaking the wire, and kimi-coding-plan's is "anthropic"
+                    // (goTurnSdkTypes), which made this guard always true for a
+                    // Kimi coding plan.
                     const bound = dropUnboundThinking(
                         stepResult.messages ?? stepArgs.messages,
-                        signature => bindsThinking(effectiveProviderType) && thinkingBindingLedger.isStale(signature, turnSystemHash)
+                        signature => bindsThinking(provider?.type) && thinkingBindingLedger.isStale(signature, turnSystemHash)
                     );
                     if (bound.dropped) {
                         stepResult.messages = bound.messages;
